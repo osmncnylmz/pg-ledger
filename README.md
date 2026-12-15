@@ -24,7 +24,7 @@ immutability tests, as the role that owns the tables — trying to corrupt the
 books. The books win.
 
 14 migrations, 7 tables (6 tenant-scoped, plus the migration ledger), 13
-triggers, 6 row-security policies, 88 table constraints. The TypeScript on top
+triggers and 6 row-security policies. The TypeScript on top
 is a typed client, not a rule engine; delete it and the guarantees hold.
 
 ## The invariants
@@ -233,16 +233,11 @@ create constraint trigger journal_lines_keep_entry_balanced
 
 ### Deferring the check to COMMIT
 
-A `BEFORE`/`AFTER … FOR EACH ROW` trigger fires while the statement is running.
-At the moment the first line of a two-line entry is inserted, the entry is by
-construction unbalanced: there is one line and it is a debit. A normal trigger
-would reject every entry ever written.
-
-You could work around that by demanding that all lines arrive in one
-`INSERT … VALUES (…), (…)`. But nothing stops a second statement, or a second
-transaction, from appending one more line to a balanced entry afterwards, so
-the workaround is a convention, not a rule, and conventions are the thing this
-project is trying to get away from.
+A trigger that is not deferred runs at the end of the statement that inserted
+the row. The entry row is inserted by its own statement before any line
+exists, so a check on `journal_entries` would reject every entry, and a check
+on `journal_lines` would only work if every line of an entry arrived in a
+single `INSERT`.
 
 `CONSTRAINT TRIGGER … DEFERRABLE INITIALLY DEFERRED` fires at `COMMIT`, after
 every statement in the transaction has run. Lines may be inserted one at a
@@ -275,8 +270,8 @@ constraint and not a "does one overlap?" query.
 
 And provability, which is the one that matters most. An application check is
 true of the code path you read; a constraint is true of the data.
-`SELECT … FROM journal_lines GROUP BY entry_id HAVING sum(...) <> 0` cannot
-return a row — not "should not", *cannot*.
+`SELECT … FROM journal_lines GROUP BY entry_id HAVING sum(...) <> 0` returns no
+rows for anything written as `ledger_app`.
 
 The trade-off is real. Errors arrive as `SQLSTATE`s rather than validation
 objects, some rules only surface at `COMMIT`, and the logic is written in SQL,
