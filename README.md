@@ -1,5 +1,8 @@
 # pg-ledger
 
+[![CI](https://github.com/osmncnylmz/pg-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/osmncnylmz/pg-ledger/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A double-entry ledger where PostgreSQL enforces the accounting. Every rule that
 makes a set of books correct — entries balance, posted rows are immutable,
 tenants are isolated, closed periods stay closed, a retried payment posts
@@ -603,4 +606,4 @@ something to claim as a feature.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Osman Can YILMAZ.
+MIT, see [LICENSE](LICENSE).
